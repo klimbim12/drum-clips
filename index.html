@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="드럼 클립">
+<meta name="theme-color" content="#1d3fbf">
+<title>드럼 클립 연습장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 연습실 벽에 붙은 오늘의 연습 카드 — 짧고 힘 있게
+   IDEA: 스네어 드럼 헤드 — 러그 7개가 이번 주 7일, 가운데가 연속 연습 일수
+   PICTURE: 오늘의 연습 3장 + 드럼 헤드 주간 기록
+   COLOUR and TYPE: 코발트 스파클 쉘, 드럼헤드 흰색, 핫핑크 스틱팁 / Black Han Sans + Noto Sans KR
+   LAYOUT: 한 열, 위에 오늘의 연습, 아래 보관함 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1230);--ink:light-dark(#0e1534,#eef1ff);--mute:light-dark(#5b6385,#a4acd4);--blue:light-dark(#1d3fbf,#4f6dff);--soft:light-dark(#eef1fb,#151e45);--line:light-dark(#d9def0,#26305f);--pink:#ff3d7f;--card:light-dark(#fff,#111a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:880px;margin:0 auto}
+.sr{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.top .band{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center}
+.top h1{font-size:clamp(32px,7vw,48px)}
+.top p{margin:8px 0 0;opacity:.85}
+#head{width:150px;height:150px}
+.auth{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:13px}#status{opacity:.85}#authBtn{background:#fff;color:#1d3fbf;border:0;font-weight:700;font-size:14px;min-height:40px}
+@media(max-width:420px){.top .band{grid-template-columns:minmax(0,1fr) 112px}#head{width:112px;height:112px}}
+</style>
+<header class="top"><div class="band">
+  <div>
+    <h1>드럼 클립 연습장</h1>
+    <p id="streakTxt">저장만 하던 인스타 영상, 오늘 3개만 쳐 봐요.</p>
+    <div class="auth"><span id="status">불러오는 중…</span><button id="authBtn" type="button" hidden>구글로 로그인</button></div>
+  </div>
+  <svg id="head" viewBox="0 0 150 150" role="img" aria-label="이번 주 연습 기록"></svg>
+</div></header>
+
+<style>
+.today{background:var(--blue);padding-top:0}
+.today .band{padding-top:4px}
+.thead{display:flex;justify-content:space-between;align-items:end;gap:10px;color:#fff;margin-bottom:12px}
+.thead h2{font-size:26px}
+.thead button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.picks{display:grid;gap:12px}
+.pick{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.pick .n{grid-row:span 3;font:400 40px/1 "Black Han Sans";color:var(--blue)}
+.pick.ok .n{color:var(--pink)}
+.pick h3{margin:0;font-size:18px;line-height:1.3}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn-open{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.btn-done{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+.empty{background:rgba(255,255,255,.12);color:#fff;border-radius:18px;padding:20px}
+.bpmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.bpmrow input{width:90px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px}
+</style>
+<section class="today"><div class="band">
+  <div class="thead"><h2>오늘의 연습</h2><button id="reroll" type="button">다시 뽑기</button></div>
+  <div class="picks" id="picks"></div>
+</div></section>
+
+<style>
+.add h2,.lib h2{font-size:26px;margin-bottom:12px}
+form{display:grid;gap:10px;background:var(--soft);padding:16px;border-radius:18px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select,textarea{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row label:first-child{grid-column:1/-1}}
+.submit{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.err{color:var(--pink);font-size:14px;min-height:1em;margin:0}
+</style>
+<section class="add"><div class="band">
+  <h2 id="formTitle">클립 추가</h2>
+  <form id="f" autocomplete="off">
+    <label>인스타그램 링크<input id="fUrl" type="url" inputmode="url" placeholder="https://www.instagram.com/..." required></label>
+    <label>이름<input id="fTitle" maxlength="60" placeholder="예: 16비트 하이햇 오픈 그루브" required></label>
+    <div class="row">
+      <label>종류<select id="fCat"></select></label>
+      <label>지금 BPM<input id="fNow" type="number" inputmode="numeric" min="30" max="300"></label>
+      <label>목표 BPM<input id="fGoal" type="number" inputmode="numeric" min="30" max="300"></label>
+    </div>
+    <label>메모<textarea id="fMemo" maxlength="300" placeholder="스틱킹, 주의할 점 등"></textarea></label>
+    <p class="err" id="fErr"></p>
+    <div class="acts"><button class="submit" type="submit" id="fSave">보관함에 넣기</button><button type="button" id="fCancel" hidden>취소</button></div>
+  </form>
+</div></section>
+
+<style>
+.tools{display:grid;gap:10px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border-radius:999px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.item{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.item.done{opacity:.6}
+.item h3{margin:0 0 2px;font-size:17px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--blue)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--pink)}
+.memo{font-size:14px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.small{min-height:40px;font-size:14px}
+.warn{border-color:var(--pink);color:var(--pink)}
+.ft{text-align:center;padding-bottom:40px}
+</style>
+<section class="lib"><div class="band">
+  <h2>보관함 <span class="sr" id="count"></span></h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="이름·메모 검색">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="list" id="list"></div>
+</div></section>
+<p class="sr ft band" id="saveNote"></p>
+
+<script type="module">
+import FIREBASE_CONFIG from "./firebase-config.js";
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+{
+const CATS=['루디먼트','그루브','필인','손발 협응','기타'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const daysAgo=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,d),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
+const okUrl=u=>/^https:\/\/(www\.)?instagram\.com\//i.test(u||'');
+
+let clips=[],log={},filter='전체',reroll=0,editing=null,openBpm=null;
+let fs=null,F=null,uid=null,unsubs=[];
+const LS='drumclips.v1';
+
+/* ---------- storage ---------- */
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');clips=o.clips||[];log=o.log||{}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({clips,log}))}catch(e){}}
+const clipDoc=id=>F.doc(fs,'users',uid,'clips',id);
+const logDoc=()=>F.doc(fs,'users',uid,'meta','log');
+async function putClip(c){
+  const i=clips.findIndex(x=>x.id===c.id);if(i<0)clips.push(c);else clips[i]=c;render();
+  if(uid){try{await F.setDoc(clipDoc(c.id),c)}catch(e){note('저장 실패: 잠시 후 다시 시도해 주세요')}}else lsSave();
+}
+async function delClip(id){
+  clips=clips.filter(x=>x.id!==id);render();
+  if(uid){try{await F.deleteDoc(clipDoc(id))}catch(e){note('삭제 실패')}}else lsSave();
+}
+async function putLog(){
+  if(uid){try{await F.setDoc(logDoc(),{days:log})}catch(e){}}else lsSave();
+}
+function note(t){$('saveNote').textContent=t}
+
+/* ---------- today picks ---------- */
+function rng(seed){let h=2166136261;for(const ch of seed){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000}}
+function picks(){
+  const act=clips.filter(c=>c.status!=='done');
+  const r=rng(today()+':'+reroll);
+  const score=c=>(c.last?daysAgo(c.last):999)+r()*4;
+  return act.map(c=>[score(c),c]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+}
+
+/* ---------- drum head ---------- */
+function drawHead(){
+  const s=$('head'),cx=75,cy=75,R=58,now=new Date();let lugs='';
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-(6-i));return d});
+  const wk=['일','월','화','수','목','금','토'];
+  days.forEach((d,i)=>{const a=(-90+i*360/7)*Math.PI/180,x=cx+Math.cos(a)*(R+8),y=cy+Math.sin(a)*(R+8);const on=log[dstr(d)]>0;
+    lugs+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${on?'#ff3d7f':'rgba(255,255,255,.2)'}" stroke="#fff" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${wk[d.getDay()]}</text>`});
+  let st=0;const d=new Date(now);if(!(log[dstr(d)]>0))d.setDate(d.getDate()-1);while(log[dstr(d)]>0){st++;d.setDate(d.getDate()-1)}
+  s.innerHTML=`<defs><radialGradient id="hg" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe4f5"/></radialGradient></defs>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="#0e1534" opacity=".35" transform="translate(0 4)"/>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#hg)" stroke="#c8cede" stroke-width="5"/>
+  <circle cx="${cx}" cy="${cy}" r="${R-10}" fill="none" stroke="#e6e9f3" stroke-width="1"/>
+  <text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="Black Han Sans" font-size="38" fill="#1d3fbf">${st}</text>
+  <text x="${cx}" y="${cy+26}" text-anchor="middle" font-size="11" fill="#5b6385">일 연속</text>${lugs}`;
+  const tot=Object.values(log).reduce((a,b)=>a+b,0);
+  $('streakTxt').textContent=tot?`지금까지 ${tot}번 연습했어요. ${st?st+'일째 이어가는 중!':'오늘 다시 시작해 봐요.'}`:'저장만 하던 인스타 영상, 오늘 3개만 쳐 봐요.';
+}
+
+/* ---------- render ---------- */
+function metaHtml(c){
+  const d=daysAgo(c.last),bits=[`<span class="tag">${esc(c.cat)}</span>`];
+  bits.push(c.last?(d===0?'오늘 연습함':d+'일 전 연습'):'아직 안 쳐 봄');
+  if(c.count)bits.push(c.count+'회');
+  if(c.bpmNow||c.bpmGoal)bits.push(`${c.bpmNow||'?'} → ${c.bpmGoal||'?'} BPM`);
+  return bits.join('<span aria-hidden="true">·</span>');
+}
+function renderPicks(){
+  const p=picks(),el=$('picks');
+  if(!clips.length){el.innerHTML='<div class="empty">아래에 인스타 링크를 하나 넣으면 여기에 오늘 칠 영상이 뽑혀요.</div>';return}
+  if(!p.length){el.innerHTML='<div class="empty">모든 클립을 "익힘"으로 표시했어요. 새 영상을 추가해 보세요.</div>';return}
+  el.innerHTML=p.map((c,i)=>{const ok=c.last===today();return `<article class="pick${ok?' ok':''}">
+   <div class="n">${ok?'✓':i+1}</div><h3>${esc(c.title)}</h3><div class="meta">${metaHtml(c)}</div>
+   <div><div class="acts">${okUrl(c.url)?`<a class="btn-open" href="${esc(c.url)}" target="_blank" rel="noopener">인스타에서 보기</a>`:''}
+   <button class="btn-done" data-done="${esc(c.id)}" type="button">${ok?'한 번 더 쳤어요':'연습 완료'}</button></div>
+   ${openBpm===c.id?`<div class="bpmrow"><span class="sr">오늘 친 BPM</span><input id="bpmIn" type="number" inputmode="numeric" value="${esc(c.bpmNow||'')}"><button data-bpmsave="${esc(c.id)}" type="button">기록</button><button data-bpmskip="${esc(c.id)}" type="button">건너뛰기</button></div>`:''}</div></article>`}).join('');
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  let L=clips.filter(c=>(filter==='전체'||(filter==='익힘'?c.status==='done':c.cat===filter&&c.status!=='done'))&&(!q||(c.title+' '+(c.memo||'')).toLowerCase().includes(q)));
+  L.sort((a,b)=>(a.status==='done')-(b.status==='done')||String(b.added).localeCompare(String(a.added)));
+  $('count').textContent=clips.length?`${clips.length}개`:'';
+  $('list').innerHTML=L.length?L.map(c=>{const pct=c.bpmNow&&c.bpmGoal?Math.min(100,Math.round(c.bpmNow/c.bpmGoal*100)):0;return `<article class="item${c.status==='done'?' done':''}">
+   <h3>${esc(c.title)}</h3><div class="meta">${metaHtml(c)}</div>
+   ${pct?`<div class="bar" title="목표 BPM의 ${pct}%"><i style="width:${pct}%"></i></div>`:''}
+   ${c.memo?`<p class="memo">${esc(c.memo)}</p>`:''}
+   <div class="acts">${okUrl(c.url)?`<a class="btn-open small" href="${esc(c.url)}" target="_blank" rel="noopener">보기</a>`:''}
+   <button class="small" data-done="${esc(c.id)}" type="button">연습 완료</button>
+   <button class="small" data-edit="${esc(c.id)}" type="button">수정</button>
+   <button class="small" data-toggle="${esc(c.id)}" type="button">${c.status==='done'?'다시 연습':'익힘'}</button>
+   <button class="small warn" data-del="${esc(c.id)}" type="button">삭제</button></div></article>`}).join(''):`<p class="sr">${clips.length?'조건에 맞는 클립이 없어요.':'아직 비어 있어요.'}</p>`;
+}
+function renderChips(){
+  $('chips').innerHTML=['전체',...CATS,'익힘'].map(c=>`<button class="chip" type="button" data-chip="${c}" aria-pressed="${c===filter}">${c}</button>`).join('');
+}
+function render(){drawHead();renderPicks();renderList();renderChips()}
+
+/* ---------- actions ---------- */
+async function practice(id,bpm){
+  const c=clips.find(x=>x.id===id);if(!c)return;
+  const n={...c,count:(c.count||0)+1,last:today()};if(bpm)n.bpmNow=bpm;
+  log={...log,[today()]:(log[today()]||0)+1};openBpm=null;
+  await putClip(n);await putLog();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.chip){filter=d.chip;renderList();renderChips()}
+  else if(d.done){openBpm=d.done;if(!picks().some(c=>c.id===d.done))practice(d.done);else renderPicks()}
+  else if(d.bpmsave){const v=parseInt($('bpmIn').value,10);practice(d.bpmsave,v>0?v:null)}
+  else if(d.bpmskip)practice(d.bpmskip);
+  else if(d.toggle){const c=clips.find(x=>x.id===d.toggle);if(c)putClip({...c,status:c.status==='done'?'active':'done'})}
+  else if(d.del){if(b.dataset.armed){delClip(d.del)}else{b.dataset.armed='1';b.textContent='정말 삭제?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='삭제'}},3000)}}
+  else if(d.edit){const c=clips.find(x=>x.id===d.edit);if(!c)return;editing=c.id;
+    $('fUrl').value=c.url;$('fTitle').value=c.title;$('fCat').value=c.cat;$('fNow').value=c.bpmNow||'';$('fGoal').value=c.bpmGoal||'';$('fMemo').value=c.memo||'';
+    $('formTitle').textContent='클립 수정';$('fSave').textContent='수정 저장';$('fCancel').hidden=false;$('f').scrollIntoView({behavior:'smooth'})}
+});
+$('reroll').onclick=()=>{reroll++;openBpm=null;renderPicks()};
+$('q').oninput=renderList;
+$('fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function resetForm(){editing=null;$('f').reset();$('formTitle').textContent='클립 추가';$('fSave').textContent='보관함에 넣기';$('fCancel').hidden=true;$('fErr').textContent=''}
+$('fCancel').onclick=resetForm;
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const url=$('fUrl').value.trim().split('?')[0];
+  if(!okUrl(url)){$('fErr').textContent='https://www.instagram.com/ 으로 시작하는 링크를 넣어 주세요.';return}
+  if(!editing&&clips.some(c=>c.url===url)){$('fErr').textContent='이미 보관함에 있는 링크예요.';return}
+  const num=v=>{const n=parseInt(v,10);return n>0?n:null};
+  const old=clips.find(c=>c.id===editing)||{};
+  putClip({...old,id:editing||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),url,title:$('fTitle').value.trim(),cat:$('fCat').value,
+    bpmNow:num($('fNow').value),bpmGoal:num($('fGoal').value),memo:$('fMemo').value.trim(),status:old.status||'active',added:old.added||today(),last:old.last||null,count:old.count||0,kind:'clip'});
+  resetForm();
+});
+
+/* ---------- boot / auth ---------- */
+const setStatus=t=>{$('status').textContent=t};
+lsLoad();render();
+(async()=>{
+  if(!FIREBASE_CONFIG){setStatus('이 기기에만 저장돼요 (구글 로그인 설정 전)');return}
+  try{
+    const [app,auth,store]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+    F=store;const a=app.initializeApp(FIREBASE_CONFIG);
+    fs=store.initializeFirestore(a,{localCache:store.persistentLocalCache()});
+    const au=auth.getAuth(a),prov=new auth.GoogleAuthProvider();
+    $('authBtn').hidden=false;
+    $('authBtn').onclick=async()=>{
+      if(uid){await auth.signOut(au);return}
+      try{await auth.signInWithPopup(au,prov)}catch(e){
+        if(/popup-blocked|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(au,prov);
+        else if(!/popup-closed|cancelled-popup/.test(e.code||''))setStatus('로그인 실패: '+(e.code||'알 수 없는 오류'));
+      }
+    };
+    auth.onAuthStateChanged(au,u=>{
+      unsubs.forEach(f=>f());unsubs=[];
+      if(!u){uid=null;$('authBtn').textContent='구글로 로그인';setStatus('이 기기에만 저장돼요');lsLoad();render();return}
+      uid=u.uid;$('authBtn').textContent='로그아웃';setStatus((u.email||'구글 계정')+'에 저장 중');
+      const local=(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}})();
+      let first=true;
+      unsubs.push(store.onSnapshot(store.collection(fs,'users',uid,'clips'),snap=>{
+        clips=snap.docs.map(d=>d.data());
+        if(first&&!snap.metadata.fromCache){first=false;
+          const add=(local.clips||[]).filter(c=>!clips.some(x=>x.id===c.id||x.url===c.url));
+          if(add.length){(async()=>{for(const c of add)await putClip(c);try{localStorage.removeItem(LS)}catch(e){}})();note(add.length+'개 클립을 구글 계정으로 옮겼어요')}
+        }
+        render();
+      },e=>setStatus('불러오기 실패: '+(e.code||''))));
+      unsubs.push(store.onSnapshot(logDoc(),d=>{
+        const remote=(d.exists()&&d.data().days)||{};
+        const lk=local.log||{};local.log=null;
+        const merged={...remote};let changed=false;
+        for(const k in lk){if(!(k in remote)){merged[k]=lk[k];changed=true}}
+        log=merged;render();if(changed)putLog();
+      }));
+    });
+  }catch(e){setStatus('구글 로그인을 불러오지 못했어요. 이 기기에만 저장돼요');}
+})();
+}
+</script>
+</body>
+</html>
